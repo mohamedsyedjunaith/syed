@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Digital School Bell</title>
+<link rel="stylesheet" href="timetable.css">
+
+</head>
+<body>
+<h1>Smart Digital School Bell</h1>
+<div id="clock"></div>
+
+<div class="staff-form" id="loginForm">
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<div class="staff-form" id="staffActions" style="display:none;">
+  <select id="staffSelect"><option value="">Select Teacher</option></select>
+  <button id="markLeaveBtn" onclick="markLeave()">Mark Leave</button>
+  <button id="assignSubBtn" onclick="assignSubstitute()">Assign Substitute</button>
+  <button id="updatePeriodBtn" onclick="updatePeriod()">Update Period</button>
+</div>
+
+<div class="message" id="message"></div>
+
+<table id="timetable">
+<thead><tr><th>Period</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Status</th></tr></thead>
+<tbody></tbody>
+</table>
+
+<script>
+let token="", role="", timetableData=[];
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById("clock").textContent=`Current Time: ${now.toLocaleTimeString([], {hour12:false})}`;
+}
+setInterval(updateClock,1000); updateClock();
+
+async function login(){
+  const username=document.getElementById("username").value.trim();
+  const password=document.getElementById("password").value.trim();
+  if(!username||!password) return alert("Enter username and password");
+  try{
+    const res=await fetch("http://localhost:5500/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
+    const data=await res.json();
+    if(data.success){
+      token=data.token;
+      role=data.role||"student";
+      document.getElementById("message").textContent=`✅ Welcome back, ${role}`;
+      document.getElementById("loginForm").style.display="none";
+      document.getElementById("staffActions").style.display=(role==="student")?"none":"flex";
+      document.getElementById("markLeaveBtn").style.display=(role==="staff"||role==="admin")?"inline-block":"none";
+      document.getElementById("assignSubBtn").style.display=(role==="admin")?"inline-block":"none";
+      document.getElementById("updatePeriodBtn").style.display=(role==="admin")?"inline-block":"none";
+      loadTimetable();
+    } else {
+      document.getElementById("message").style.color="#ff4444";
+      document.getElementById("message").textContent=data.message;
+    }
+  }catch(err){ console.error(err); alert("Cannot connect to backend!"); }
+}
+
+async function loadTimetable(){
+  try{
+    const res=await fetch("http://localhost:5500/timetable");
+    const result=await res.json();
+    if(!result.success) return;
+    timetableData=result.data;
+    populateStaffDropdown();
+    const tbody=document.querySelector("#timetable tbody");
+    tbody.innerHTML="";
+    const now=new Date();
+    const currentMinutes=now.getHours()*60+now.getMinutes();
+    const isCurrentTimeInPeriod=(s,e)=>{
+      const [sh,sm]=s.split(":").map(Number);
+      const [eh,em]=e.split(":").map(Number);
+      const start=sh*60+sm,end=eh*60+em;
+      return start<=end?currentMinutes>=start&&currentMinutes<end:currentMinutes>=start||currentMinutes<end;
+    };
+    timetableData.forEach(p=>{
+      const tr=document.createElement("tr");
+      const [s,e]=p.time.split(" - ");
+      if(isCurrentTimeInPeriod(s,e)) tr.classList.add("current-period");
+      tr.innerHTML=`<td>${p.period}</td><td>${p.time}</td><td>${p.subject}</td><td>${p.teacher}</td><td class="status ${p.status==='present'?'present':'absent'}">${p.status.charAt(0).toUpperCase()+p.status.slice(1)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }catch(err){ console.error(err); }
+}
+
+function populateStaffDropdown(){
+  const staffSelect=document.getElementById("staffSelect");
+  const uniqueStaff={};
+  timetableData.forEach(p=>{uniqueStaff[p.staffId]=p.teacher;});
+  staffSelect.innerHTML='<option value="">Select Teacher</option>';
+  for(const id in uniqueStaff){
+    const opt=document.createElement("option");
+    opt.value=id;
+    opt.textContent=`${uniqueStaff[id]} (${id})`;
+    staffSelect.appendChild(opt);
+  }
+}
+
+async function markLeave(){
+  const staffId=document.getElementById("staffSelect").value;
+  if(!staffId) return alert("Select a teacher");
+  const res=await fetch("http://localhost:5500/mark-leave",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},body:JSON.stringify({staffId})});
+  const data=await res.json(); document.getElementById("message").textContent=data.message; loadTimetable();
+}
+
+async function assignSubstitute(){
+  const staffId=document.getElementById("staffSelect").value;
+  if(!staffId) return alert("Select a teacher");
+  const period=prompt("Enter period number:");
+  const newTeacher=prompt("Enter substitute teacher name:");
+  const newStaffId=prompt("Enter substitute staff ID:");
+  if(!period||!newTeacher||!newStaffId) return alert("All fields required");
+  const res=await fetch("http://localhost:5500/assign-substitute",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},body:JSON.stringify({period,newTeacher,newStaffId})});
+  const data=await res.json(); document.getElementById("message").textContent=data.message; loadTimetable();
+}
+
+async function updatePeriod(){
+  const period=prompt("Enter period number to update:");
+  const time=prompt("Enter new time (HH:MM - HH:MM):");
+  const subject=prompt("Enter new subject:");
+  const teacher=prompt("Enter new teacher:");
+  const staffId=prompt("Enter new staff ID:");
+  if(!period||!time||!subject||!teacher||!staffId) return alert("All fields required");
+  const res=await fetch("http://localhost:5500/update-period",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},body:JSON.stringify({period,time,subject,teacher,staffId})});
+  const data=await res.json(); document.getElementById("message").textContent=data.message; loadTimetable();
+}
+
+setInterval(()=>{ if(token) loadTimetable(); },10000);
+</script>
+</body>
+</html>

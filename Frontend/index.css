@@ -1,0 +1,173 @@
+/* ---------- RESET & GLOBAL ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: radial-gradient(circle at top left, #0d0d0d, #000000);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #e4e4e4;
+  overflow-x: hidden;
+}
+
+/* ---------- CONTAINER ---------- */
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 2rem;
+  position: relative;
+}
+
+/* ---------- HEADER ---------- */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #00e6b8;
+  text-shadow: 0px 0px 8px rgba(0, 230, 184, 0.6);
+}
+
+nav a {
+  color: #e4e4e4;
+  text-decoration: none;
+  margin-left: 20px;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+nav a:hover {
+  color: #00e6b8;
+  text-shadow: 0px 0px 6px rgba(0, 230, 184, 0.5);
+}
+
+/* ---------- HERO SECTION ---------- */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 40px;
+  gap: 40px;
+}
+
+.hero .text {
+  flex: 1;
+  min-width: 300px;
+}
+
+.hero h2 {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #00e6b8;
+  margin-bottom: 15px;
+  text-shadow: 0px 0px 10px rgba(0, 230, 184, 0.5);
+}
+
+.hero p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #ccc;
+  margin-bottom: 20px;
+  text-align: justify;
+}
+
+/* ---------- CTA BUTTON ---------- */
+.cta-btn {
+  display: inline-block;
+  background: #00e6b8;
+  color: #000;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-weight: bold;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.cta-btn:hover {
+  background: #00d1a5;
+  box-shadow: 0px 0px 12px rgba(0, 230, 184, 0.8);
+}
+
+/* ---------- HERO IMAGE ---------- */
+.hero .image img {
+  max-width: 320px;
+  border-radius: 20px;
+  box-shadow: 0px 0px 20px rgba(0, 230, 184, 0.2);
+  transition: transform 0.5s ease;
+}
+
+.hero .image img:hover {
+  transform: scale(1.1);
+}
+
+/* ---------- NEON CIRCLES ---------- */
+.neon-circle {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.4;
+  z-index: -1;
+}
+
+.neon-circle.blue {
+  background: #00e6b8;
+  width: 200px;
+  height: 200px;
+  top: 50px;
+  left: 20px;
+}
+
+.neon-circle.pink {
+  background: #ff00ff;
+  width: 150px;
+  height: 150px;
+  bottom: 50px;
+  right: 20px;
+}
+
+/* ---------- CAROUSEL IMAGES ---------- */
+.carousel-inner .carousel-item img {
+  max-height: 500px;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+}
+
+.carousel-item img {
+  width: 95%;
+  height: 50%;
+  object-fit: cover;
+  border-radius: 15px;
+}
+
+/* ---------- CAROUSEL CONTROLS ---------- */
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  background-color: #00f7ff;
+  border-radius: 50%;
+}
+
+/* ---------- TOAST NOTIFICATIONS ---------- */
+.toast-container {
+  z-index: 2000;
+}
+
+.toast {
+  font-weight: 500;
+  border-radius: 12px;
+  box-shadow: 0px 0px 12px rgba(0, 230, 184, 0.4);
+}
+
+.toast-body {
+  font-size: 1rem;
+}

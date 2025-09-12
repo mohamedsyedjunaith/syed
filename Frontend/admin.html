@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Smart Digital School Bell</title>
+<style>
+/* ---------- GLOBAL ---------- */
+body { 
+  font-family: 'Segoe UI', sans-serif; 
+  background: #11111f; 
+  color: #f0f0f0; 
+  margin:0; 
+  padding:0;
+}
+
+/* ---------- HEADING ---------- */
+h1 { 
+  text-align:center; 
+  margin:20px 0; 
+  color:#00ff88; 
+  text-shadow:0 0 12px #00ff88; 
+  font-size:2em;
+}
+
+/* ---------- CLOCK ---------- */
+#clock { 
+  text-align:center; 
+  font-size:1.2em; 
+  margin-bottom:20px; 
+  color:#00ffff; 
+  text-shadow:0 0 5px #00ffff; 
+}
+
+/* ---------- ACTION FORM ---------- */
+.staff-form {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.staff-form select,
+.staff-form button {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 1em;
+  transition: 0.3s;
+  outline: none;
+}
+
+.staff-form select {
+  background: #1f1f2f;
+  color: #f0f0f0;
+  border: 1px solid #00ff88;
+}
+
+.staff-form button {
+  background: linear-gradient(135deg, #00ff88, #009966);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 0 8px #00ff88;
+}
+
+.staff-form button:hover {
+  background: linear-gradient(135deg, #009966, #00ff88);
+  transform: scale(1.05);
+  box-shadow: 0 0 12px #00ff88;
+}
+
+/* ---------- MESSAGE BOX ---------- */
+#message {
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 600;
+  color: #00ff88;
+  text-shadow: 0 0 5px #00ff88;
+}
+
+/* ---------- TIMETABLE TABLE ---------- */
+table { 
+  border-collapse: separate; 
+  border-spacing: 0; 
+  width: 90%; 
+  margin: 0 auto 50px auto; 
+  background: #1f1f2f; 
+  border-radius: 12px; 
+  overflow: hidden; 
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6); 
+}
+th, td { 
+  padding: 16px; 
+  text-align: center; 
+  border-bottom: 1px solid #333; 
+}
+th { 
+  background: linear-gradient(135deg, #00ff88, #009966); 
+  color: #fff; 
+  font-size: 1em; 
+  text-transform: uppercase;
+}
+tr { transition: transform 0.2s, background 0.3s; }
+tr:hover { background: rgba(0, 255, 128, 0.08); }
+
+/* ---------- CURRENT PERIOD ---------- */
+.current-period { 
+  background: linear-gradient(90deg, #00ff8833, #00ffcc33); 
+  box-shadow: inset 0 0 15px rgba(0,255,128,0.4); 
+  border-radius: 8px;
+  transition: background 0.3s;
+}
+.current-period td { 
+  color: #000; 
+  font-weight: 600; 
+}
+
+/* ---------- STATUS BADGES ---------- */
+.status { 
+  font-weight: bold; 
+  padding: 6px 14px; 
+  border-radius: 20px; 
+  display: inline-block; 
+  min-width: 70px; 
+  font-size: 0.9em; 
+  transition: all 0.3s ease; 
+}
+.present { 
+  background-color: #4CAF50; 
+  color: white; 
+  box-shadow: 0 0 8px #4CAF50; 
+}
+.leave { 
+  background-color: #f44336; 
+  color: white; 
+  box-shadow: 0 0 8px #f44336; 
+}
+.substitute { 
+  background-color: #f9a825; 
+  color: white; 
+  box-shadow: 0 0 10px #f9a825; 
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:768px){
+  th, td { padding: 12px; font-size: 0.9em; }
+  .staff-form select, .staff-form button { width: 140px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Admin Dashboard</h1>
+<div id="clock"></div>
+
+<div class="staff-form">
+  <label for="staffSelect" style="align-self: center; color: #f0f0f0; font-weight: 500;">Teacher:</label>
+  <select id="staffSelect"><option value="">Select Teacher</option></select>
+  <button onclick="markLeave()">Mark Leave</button>
+  <button onclick="assignSubstitute()">Assign Substitute</button>
+  <button onclick="updatePeriod()">Update Period</button>
+</div>
+
+<div id="message"></div>
+
+<table id="timetable">
+<thead>
+<tr><th>Period</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Status</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<script>
+let timetableData=[];
+
+// ---------- CLOCK ----------
+function updateClock(){ 
+  const now=new Date(); 
+  document.getElementById("clock").textContent=`Current Time: ${now.toLocaleTimeString([], {hour12:false})}`;
+}
+setInterval(updateClock,1000); 
+updateClock();
+
+// ---------- LOAD TIMETABLE ----------
+async function loadTimetable(){
+  try{
+    const res = await fetch("http://localhost:5500/timetable");
+    const result = await res.json();
+    if(!result.success) return;
+    timetableData=result.data;
+    populateStaffDropdown();
+    const tbody=document.querySelector("#timetable tbody");
+    tbody.innerHTML="";
+    const now=new Date();
+    const currentMinutes=now.getHours()*60+now.getMinutes();
+    const isCurrent=(s,e)=>{ 
+      const [sh,sm]=s.split(":").map(Number); 
+      const [eh,em]=e.split(":").map(Number); 
+      const start=sh*60+sm,end=eh*60+em; 
+      return start<=end?currentMinutes>=start&&currentMinutes<end:currentMinutes>=start||currentMinutes<end; 
+    };
+    timetableData.forEach(p=>{
+      const tr=document.createElement("tr");
+      const [s,e]=p.time.split(" - ");
+      if(isCurrent(s,e)) tr.classList.add("current-period");
+      tr.innerHTML=`<td>${p.period}</td><td>${p.time}</td><td>${p.subject}</td><td>${p.teacher}</td>
+      <td class="status ${p.status}">${p.status.charAt(0).toUpperCase()+p.status.slice(1)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }catch(err){ console.error(err); }
+}
+
+// ---------- POPULATE DROPDOWN ----------
+function populateStaffDropdown(){
+  const sel=document.getElementById("staffSelect");
+  const unique={};
+  timetableData.forEach(p=>unique[p.staffId]=p.teacher);
+  sel.innerHTML='<option value="">Select Teacher</option>';
+  for(const id in unique){ 
+    const o=document.createElement("option"); 
+    o.value=id; 
+    o.textContent=`${unique[id]} (${id})`; 
+    sel.appendChild(o);
+  }
+}
+
+// ---------- ACTIONS ----------
+async function markLeave(){
+  const staffId=document.getElementById("staffSelect").value;
+  if(!staffId) return alert("Select a teacher");
+  const res=await fetch("http://localhost:5500/mark-leave",{method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${localStorage.getItem("token")}`}, body: JSON.stringify({staffId})});
+  const data=await res.json(); document.getElementById("message").textContent=data.message; loadTimetable();
+}
+
+async function assignSubstitute(){
+  const staffId=document.getElementById("staffSelect").value;
+  if(!staffId) return alert("Select a teacher");
+  const period=prompt("Enter period number:"); 
+  const newTeacher=prompt("Enter substitute teacher name:"); 
+  const newStaffId=prompt("Enter substitute staff ID:");
+  if(!period||!newTeacher||!newStaffId) return alert("All fields required");
+  const res=await fetch("http://localhost:5500/assign-substitute",{method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${localStorage.getItem("token")}`}, body:JSON.stringify({period,newTeacher,newStaffId})});
+  const data=await res.json(); document.getElementById("message").textContent=data.message; loadTimetable();
+}
+
+async function updatePeriod(){
+  const period=prompt("Enter period number to update:"); 
+  const time=prompt("Enter new time (HH:MM - HH:MM):"); 
+  const subject=prompt("Enter new subject:"); 
+  const teacher=prompt("Enter new teacher:"); 
+  const staffId=prompt("Enter new staff ID:");
+  if(!period||!time||!subject||!teacher||!staffId) return alert("All fields required");
+  const res=await fetch("http://localhost:5500/update-period",{method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${localStorage.getItem("token")}`}, body:JSON.stringify({period,time,subject,teacher,staffId})});
+  const data=await res.json(); document.getElementById("message").textContent=data.message; loadTimetable();
+}
+
+// ---------- AUTO REFRESH ----------
+setInterval(()=>loadTimetable(),10000);
+loadTimetable();
+</script>
+
+</body>
+</html>

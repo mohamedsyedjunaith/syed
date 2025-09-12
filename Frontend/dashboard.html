@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <div class="login-box">
+    <div class="content">
+      <h2>Dashboard</h2>
+      <p id="welcomeMessage" style="color: #0fffc1; margin-top: 15px;"></p>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <script>
+    async function loadDashboard() {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "log.html"; // redirect back to login if no token
+        return;
+      }
+
+      try {
+        const res = await fetch("http://localhost:5500/api/dashboard", {
+          headers: {
+            "Authorization": `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById("welcomeMessage").textContent = data.message;
+        } else {
+          document.getElementById("welcomeMessage").textContent = "Unauthorized!";
+        }
+      } catch (err) {
+        console.error("Error loading dashboard:", err);
+        document.getElementById("welcomeMessage").textContent = "Error loading dashboard.";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "log.html";
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

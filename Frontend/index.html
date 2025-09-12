@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Automatic Bell With TimeTable Display</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="index.css">
+  
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="logo">⚡ Team A17</h1>
+      <nav>
+        <a href="aboutus.html">About Us</a>
+        <a href="login.html">Login</a>
+        <a href="timetable.html">Periods</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="text">
+        <h2>Department of EEE</h2>
+        <p>In the Smart Digital School Bell project, an advanced staff substitution system can be integrated to automatically handle cases when a teacher is absent. This system allows administrators to mark a teacher as absent through a web or mobile interface. Once marked, the backend logic checks the current timetable, identifies the period affected, and suggests available substitute teachers based on their free periods. A substitute can then be assigned either automatically or manually. The updated timetable reflects this change by including the substitute teacher's name, ensuring that the ESP32-powered bell system fetches and displays the correct staff member in real time. The LCD display connected to the bell system will show the current period, subject, and the name of the substitute teacher instead of the original one, if a substitution has occurred. This ensures that students and other staff are always informed of the updated schedule, improving coordination and minimizing disruptions. The backend system includes API endpoints to manage the timetable, mark absences, assign substitutes, and return the current period’s details. This expansion makes the school bell system not only intelligent and automated but also flexible in adapting to real-time changes in staffing.</p>
+        <a href="timetable.html" class="cta-btn">View Time Table</a>
+      </div>
+      <div class="image">
+        <img src="OIP.jpg" alt="School Bell System">
+      </div>
+    </section>
+
+    <div class="neon-circle blue"></div>
+    <div class="neon-circle pink"></div>
+    <br><br>
+  </div>
+
+  <!-- ✅ Bootstrap Toast for Welcome Message -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="welcomeToast" class="toast align-items-center text-white bg-success border-0" 
+         role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+      <div class="d-flex">
+        <div class="toast-body" id="welcomeMessageText">
+          <!-- Message will appear here -->
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" title="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const message = localStorage.getItem("welcomeMessage");
+    if (message) {
+      document.getElementById("welcomeMessageText").textContent = message;
+      const toastEl = document.getElementById("welcomeToast");
+      const toast = new bootstrap.Toast(toastEl);
+      toast.show();
+      localStorage.removeItem("welcomeMessage");
+    }
+  });
+  </script>
+</body>
+</html>

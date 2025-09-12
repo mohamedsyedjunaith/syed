@@ -1,0 +1,146 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0d1117;
+  color: #f0f0f0;
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  text-align: center;
+  margin: 20px 0;
+  color: #00ff88;
+  text-shadow: 0 0 12px #00ff88;
+  font-size: 2em;
+}
+
+#clock {
+  text-align: center;
+  font-size: 1.2em;
+  margin-bottom: 20px;
+  color: #39ff14;
+  text-shadow: 0 0 5px #39ff14;
+}
+
+.staff-form {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.staff-form select,
+.staff-form button,
+.staff-form input {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: none;
+  font-size: 1em;
+  background: #161b22;
+  color: #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+.staff-form input {
+  width: 180px;
+}
+
+.staff-form button {
+  background: linear-gradient(135deg, #00ff88, #00875a);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 10px #00ff88;
+}
+
+.staff-form button:hover {
+  background: linear-gradient(135deg, #00875a, #00ff88);
+  transform: scale(1.05);
+  box-shadow: 0 0 15px #00ff88;
+}
+
+.message {
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: bold;
+  font-size: 1em;
+  color: #00ff88;
+  text-shadow: 0 0 8px #00ff88;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 90%;
+  margin: 0 auto 50px auto;
+  background: #161b22;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+
+th, td {
+  padding: 16px;
+  text-align: center;
+  border-bottom: 1px solid #2d333b;
+}
+
+th {
+  background: linear-gradient(135deg, #00ff88, #00875a);
+  color: #fff;
+  font-size: 1em;
+  text-transform: uppercase;
+}
+
+tr {
+  transition: transform 0.2s, background 0.3s;
+}
+
+tr:hover {
+  background: rgba(0, 255, 136, 0.1);
+}
+
+.status {
+  font-weight: bold;
+  padding: 6px 14px;
+  border-radius: 20px;
+  display: inline-block;
+  min-width: 70px;
+  font-size: 0.9em;
+  transition: all 0.3s ease;
+}
+
+.present {
+  background-color: #00c853;
+  color: white;
+  box-shadow: 0 0 8px #00c853;
+}
+
+.absent {
+  background-color: #d50000;
+  color: white;
+  box-shadow: 0 0 8px #d50000;
+}
+
+.current-period {
+  background: linear-gradient(90deg, rgba(0, 255, 136, 0.15), rgba(0, 255, 136, 0.05));
+  box-shadow: inset 0 0 15px rgba(0, 255, 136, 0.4);
+  border-radius: 8px;
+}
+
+.current-period td {
+  color: #00ff88;
+  font-weight: 600;
+}
+
+@media(max-width:768px) {
+  .staff-form input,
+  .staff-form select {
+    width: 140px;
+  }
+  th, td {
+    padding: 12px;
+    font-size: 0.9em;
+  }
+}

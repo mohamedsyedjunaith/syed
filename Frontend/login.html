@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Login - Smart Digital School Bell</title>
+<link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+<div class="login-box">
+  <h2>Login</h2>
+  <form id="loginForm">
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button type="submit">Login</button>
+    <p>Don't have an account? <a href="signup.html">Signup</a></p>
+    <p id="status"></p>
+  </form>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const statusEl = document.getElementById("status");
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+
+  statusEl.textContent = "Logging in...";
+  statusEl.style.color = "#00e6b8";
+
+  try {
+    const res = await fetch("http://localhost:5500/api/login", {
+      method:"POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+
+    if(!data.success) {
+      statusEl.style.color="#ff6b6b";
+      statusEl.textContent = data.message || "Invalid credentials";
+      return;
+    }
+
+    // Save token
+    localStorage.setItem("token", data.token);
+
+    // Show success & redirect
+    statusEl.style.color="#00e6b8";
+    statusEl.textContent = "Login successful! Redirecting...";
+
+    setTimeout(()=>{
+      const role = data.role || "student";
+      if(role==="admin") window.location.href="admin.html";
+      else if(role==="staff") window.location.href="staff.html";
+      else window.location.href="index.html"; 
+    }, 1000);
+
+  } catch(err) {
+    statusEl.style.color="#ff6b6b";
+    statusEl.textContent = "Cannot connect to server!";
+    console.error(err);
+  }
+});
+</script>
+
+</body>
+</html>

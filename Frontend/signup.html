@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Signup - Smart Digital School Bell</title>
+<link rel="stylesheet" href="signup.css">
+
+</head>
+<body>
+
+<div class="login-box">
+  <h2>Signup</h2>
+  <form id="signupForm">
+    <input type="text" id="username" placeholder="Username" required/>
+    <input type="password" id="password" placeholder="Password" required/>
+    <label for="role">Role</label>
+    <select id="role" required>
+      <option value="">Select Role</option>
+      <option value="admin">Admin</option>
+      <option value="staff">Staff</option>
+      <option value="student">Student</option>
+    </select>
+    <button type="submit">Signup</button>
+    <p>Already have an account? <a href="login.html">Login</a></p>
+    <p id="status"></p>
+  </form>
+</div>
+
+<script>
+document.getElementById("signupForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const role = document.getElementById("role").value;
+  const statusEl = document.getElementById("status");
+
+  if(!role) { 
+    statusEl.style.color = "#ff6b6b"; 
+    statusEl.textContent = "⚠ Please select a role"; 
+    return; 
+  }
+
+  statusEl.style.color = "#0fffc1";
+  statusEl.textContent = "Creating account...";
+
+  try {
+    const res = await fetch("http://localhost:5500/api/signup", {
+      method:"POST",
+      headers: { "Content-Type":"application/json" },
+      body: JSON.stringify({ username, password, role })
+    });
+
+    const data = await res.json();
+    if(data.success){
+      statusEl.textContent = "✅ Signup successful! Redirecting to login...";
+      setTimeout(()=>{ window.location.href = "login.html"; }, 1500);
+    } else {
+      statusEl.style.color = "#ff6b6b";
+      statusEl.textContent = "Signup failed: " + (data.message || "Unknown error");
+    }
+  } catch(err){
+    statusEl.style.color = "#ff6b6b";
+    statusEl.textContent = "❌ Cannot connect to server!";
+    console.error(err);
+  }
+});
+</script>
+
+</body>
+</html>

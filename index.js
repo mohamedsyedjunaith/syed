@@ -1,31 +1,34 @@
+// server.js
 import express from "express";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import cors from "cors";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
+import cron from "node-cron";
 
 const app = express();
 const PORT = 5500;
-
-// ------------------- CONFIG -------------------
-const MONGO_URI = "mongodb+srv://Mohamed:syed1201@cluster0.ydvxf5q.mongodb.net/smartBellDB?retryWrites=true&w=majority";
+const MONGO_URI = "mongodb://localhost:27017/smartBellDB";
 const JWT_SECRET = "superstrongrandomkey123!@#";
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// ------------------- MONGODB -------------------
+// ------------------- MongoDB -------------------
 mongoose.connect(MONGO_URI)
   .then(() => console.log("✅ Connected to MongoDB"))
   .catch(err => console.error("❌ MongoDB connection error:", err));
 
-// ------------------- MODELS -------------------
+// ------------------- Models -------------------
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
+  fullName: { type: String, required: true }, // full teacher name
   password: { type: String, required: true },
-  role: { type: String, enum: ["admin","staff","student"], default: "student" }
+  role: { type: String, enum: ["admin","staff","student"], default: "student" },
+  email: { type: String },
+  subjects: { type: [String], default: [] },
+  pastSuccessRate: { type: Number, default: 1 }
 });
 const User = mongoose.model("User", userSchema);
 
@@ -35,32 +38,48 @@ const timetableSchema = new mongoose.Schema({
   subject: String,
   teacher: String,
   staffId: String,
-  status: { type: String, default: "present" } // present, leave, substitute
+  status: { type: String, default: "present" },
+  assignments: { type: Number, default: 0 }
 });
 const Timetable = mongoose.model("Timetable", timetableSchema);
 
-// ------------------- AUTH -------------------
-// Signup
+// ------------------- Default Timetable -------------------
+const defaultTimetableData = [
+  { period: 1, time: "08:45 - 09:40", subject: "Control System", teacher: "Dr.S.Usha", staffId: "T001" },
+  { period: 2, time: "09:40 - 10:25", subject: "SIM", teacher: "Mr.S.Chandrasekar", staffId: "T002" },
+  { period: 3, time: "10:45 - 11:30", subject: "Python", teacher: "Ms.J.Gowthami", staffId: "T003" },
+  { period: 4, time: "11:30 - 12:15", subject: "TPDE", teacher: "Mr.B.Jeevanandan", staffId: "T004" },
+  { period: 5, time: "13:15 - 14:00", subject: "MCI", teacher: "Dr.M.Karthik", staffId: "T005" },
+  { period: 6, time: "14:00 - 14:45", subject: "PST", teacher: "Dr.P.Magudeshwaran", staffId: "T006" },
+  { period: 7, time: "15:00 - 15:45", subject: "Coding Practice", teacher: "Dr.M.Sivachitra", staffId: "T007" },
+  { period: 8, time: "15:45 - 16:30", subject: "Mentor", teacher: "Dr.N.Priyadharshini", staffId: "T008" },
+];
+
+async function seedTimetable() {
+  const count = await Timetable.countDocuments();
+  if (count === 0) {
+    await Timetable.insertMany(defaultTimetableData.map(d => ({ ...d, status:"present", assignments:0 })));
+    console.log("✅ Default timetable seeded!");
+  }
+}
+seedTimetable();
+
+// ------------------- Auth -------------------
 app.post("/api/signup", async (req, res) => {
   try {
-    const { username, password, role } = req.body;
-    if(!username || !password || !role)
+    const { username, fullName, password, role, email, subjects } = req.body;
+    if(!username || !password || !role || !fullName) 
       return res.status(400).json({ success:false, message:"All fields required" });
 
     const existing = await User.findOne({ username });
     if(existing) return res.status(409).json({ success:false, message:"Username exists" });
 
     const hashed = await bcrypt.hash(password, 10);
-    const user = new User({ username, password:hashed, role });
-    await user.save();
-
+    await new User({ username, fullName, password:hashed, role, email, subjects }).save();
     res.status(201).json({ success:true, message:"User created successfully" });
-  } catch(err) {
-    res.status(500).json({ success:false, message:err.message });
-  }
+  } catch(err) { res.status(500).json({ success:false, message:err.message }); }
 });
 
-// Login returns token + role
 app.post("/api/login", async (req,res) => {
   try {
     const { username, password } = req.body;
@@ -71,108 +90,131 @@ app.post("/api/login", async (req,res) => {
     if(!valid) return res.status(401).json({ success:false, message:"Invalid username or password" });
 
     const token = jwt.sign({ username:user.username, role:user.role }, JWT_SECRET, { expiresIn:"1h" });
-    res.json({ success:true, token, role:user.role });
-  } catch(err){
-    res.status(500).json({ success:false, message:err.message });
-  }
+    res.json({ success:true, token, role:user.role, fullName:user.fullName });
+  } catch(err){ res.status(500).json({ success:false, message:err.message }); }
 });
 
-// Token middleware
-function authenticateToken(req,res,next){
-  const authHeader = req.headers["authorization"];
-  const token = authHeader && authHeader.split(" ")[1];
-  if(!token) return res.status(401).json({ success:false, message:"No token provided" });
+// ------------------- Nodemailer -------------------
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: { user: "syedjunaith143@gmail.com", pass: "YOUR_APP_PASSWORD" }
+});
+transporter.verify((err) => { if(err) console.error(err); else console.log("✅ Email ready"); });
 
-  jwt.verify(token, JWT_SECRET, (err,user)=>{
+async function sendEmail(to, subject, message) {
+  const htmlContent = `<h3>${subject}</h3><p>${message}</p>`;
+  await transporter.sendMail({ from:'Smart School Bell <syedjunaith143@gmail.com>', to, subject, text:message, html:htmlContent });
+}
+
+// ------------------- JWT Middleware -------------------
+function authenticateJWT(req,res,next){
+  const authHeader = req.headers.authorization;
+  if(!authHeader) return res.status(401).json({ success:false, message:"Missing token" });
+  const token = authHeader.split(" ")[1];
+  jwt.verify(token, JWT_SECRET, (err, user)=>{
     if(err) return res.status(403).json({ success:false, message:"Invalid token" });
     req.user = user;
     next();
   });
 }
 
-// ------------------- TIMETABLE -------------------
-// Get timetable
+function authorizeAdmin(req,res,next){
+  if(req.user.role !== "admin") return res.status(403).json({ success:false, message:"Admin access required" });
+  next();
+}
+
+// ------------------- Timetable -------------------
 app.get("/timetable", async (req,res)=>{
   try{
     const timetable = await Timetable.find().sort({ period:1 });
     res.json({ success:true, data:timetable });
-  }catch(err){
-    res.status(500).json({ success:false, message:err.message });
+  } catch(err){ res.status(500).json({ success:false, message:err.message }); }
+});
+
+// ------------------- Smart Auto-Substitute -------------------
+async function smartAssignSubstitute(absentStaffId, period) {
+  const absentPeriod = await Timetable.findOne({ staffId: absentStaffId, period });
+  if(!absentPeriod) return;
+
+  const allStaff = await User.find({ role:"staff", username: { $ne: absentStaffId } });
+
+  const candidates = [];
+  for(const staff of allStaff){
+    const busy = await Timetable.findOne({ period, staffId: staff.username });
+    if(!busy) {
+      const expertise = staff.subjects.includes(absentPeriod.subject) ? 2 : 1;
+      const score = expertise * (staff.pastSuccessRate || 1);
+      candidates.push({ staff, score });
+    }
   }
-});
 
-// Mark leave (staff/admin)
-app.post("/mark-leave", authenticateToken, async (req,res)=>{
-  const { staffId } = req.body;
-  if(!staffId) return res.status(400).json({ success:false, message:"staffId required" });
-  await Timetable.updateMany({ staffId, status:"present" }, { status:"leave" });
-  res.json({ success:true, message:"Leave marked successfully" });
-});
+  if(candidates.length === 0) return;
 
-// Assign substitute (admin)
-app.post("/assign-substitute", authenticateToken, async (req,res)=>{
-  if(req.user.role!=="admin") return res.status(403).json({ success:false, message:"Only admin allowed" });
+  candidates.sort((a,b)=>b.score-a.score);
+  const best = candidates[0];
 
-  const { period, newTeacher, newStaffId } = req.body;
-  if(!period || !newTeacher || !newStaffId) return res.status(400).json({ success:false, message:"All fields required" });
+  await Timetable.updateOne(
+    { period },
+    { teacher: best.staff.fullName, staffId: best.staff.username, status:"substitute", $inc: { assignments:1 } }
+  );
 
-  await Timetable.updateOne({ period }, { teacher:newTeacher, staffId:newStaffId, status:"substitute" });
-  res.json({ success:true, message:"Substitute assigned successfully" });
-});
+  if(best.staff.email)
+    await sendEmail(best.staff.email, "Smart Substitute Assigned", `You have been assigned as a substitute for period ${period}`);
+  
+  console.log(`✅ Smart substitute assigned: ${best.staff.fullName} for period ${period}`);
+}
 
-// Update period (admin)
-app.post("/update-period", authenticateToken, async (req,res)=>{
-  if(req.user.role!=="admin") return res.status(403).json({ success:false, message:"Only admin allowed" });
-
-  const { period, time, subject, teacher, staffId } = req.body;
-  if(!period||!time||!subject||!teacher||!staffId)
-    return res.status(400).json({ success:false, message:"All fields required" });
-
-  await Timetable.updateOne({ period }, { time, subject, teacher, staffId });
-  res.json({ success:true, message:"Period updated successfully" });
-});
-
-// ------------------- NODemailer (Contact Form) -------------------
-const transporter = nodemailer.createTransport({
-  service: "Gmail",
-  auth: {
-    user: "syedjunaith143@gmail.com",
-    pass: 'hehq sqry qqkg decx' // App password
-  }
-});
-
-// Verify transporter
-transporter.verify((error, success) => {
-  if (error) console.error("Email transporter error:", error);
-  else console.log("✅ Email transporter ready.");
-});
-
-// POST endpoint to send contact message
-app.post("/send-message", async (req, res) => {
-  const { name, email, message } = req.body;
-
-  if (!name || !email || !message)
-    return res.status(400).json({ success: false, message: "All fields are required." });
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email))
-    return res.status(400).json({ success: false, message: "Invalid email address." });
-
-  const mailOptions = {
-    from: `"${name}" <${email}>`,
-    to: "syedjunaith455@gmail.com",
-    subject: `New Contact Form Message from ${name}`,
-    text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
-  };
-
+// ------------------- Mark Leave -------------------
+app.post("/mark-leave", authenticateJWT, async (req,res)=>{
   try {
-    await transporter.sendMail(mailOptions);
-    res.status(200).json({ success: true, message: "Message sent successfully!" });
-  } catch (err) {
-    console.error("Error sending email:", err);
-    res.status(500).json({ success: false, message: "Failed to send message. Try again later." });
-  }
+    const { staffId } = req.body;
+    if(!staffId) return res.status(400).json({ success:false, message:"staffId required" });
+
+    await Timetable.updateMany({ staffId, status:"present" }, { status:"leave" });
+    sendEmail("admin@example.com", "Leave Marked", `Leave marked for staff ID: ${staffId}`);
+
+    const leavePeriods = await Timetable.find({ staffId, status:"leave" });
+    for(const p of leavePeriods){
+      await smartAssignSubstitute(staffId, p.period);
+    }
+
+    res.json({ success:true, message:"Leave marked and smart substitute assigned." });
+  } catch(err){ res.status(500).json({ success:false, message:err.message }); }
 });
 
-// ------------------- START SERVER -------------------
+// ------------------- Manual Substitute -------------------
+app.post("/assign-substitute", authenticateJWT, async (req,res)=>{
+  try {
+    const { period, newStaffId } = req.body;
+    if(!period || !newStaffId) return res.status(400).json({ success:false, message:"All fields required" });
+
+    const staff = await User.findOne({ username: newStaffId });
+    if(!staff) return res.status(404).json({ success:false, message:"Staff not found" });
+
+    await Timetable.updateOne(
+      { period },
+      { teacher: staff.fullName, staffId: staff.username, status:"substitute", $inc: { assignments:1 } }
+    );
+
+    res.json({ success:true, message:`Substitute assigned: ${staff.fullName}` });
+  } catch(err){ res.status(500).json({ success:false, message:err.message }); }
+});
+
+// ------------------- Reset Timetable -------------------
+app.post("/reset-timetable", authenticateJWT, authorizeAdmin, async (req,res)=>{
+  try {
+    await Timetable.deleteMany({});
+    await Timetable.insertMany(defaultTimetableData.map(d=>({ ...d, status:"present", assignments:0 })));
+    res.json({ success:true, message:"Timetable reset successfully." });
+  } catch(err){ res.status(500).json({ success:false, message:err.message }); }
+});
+
+// ------------------- Cron Reset -------------------
+cron.schedule("0 0 * * *", async ()=>{
+  await Timetable.deleteMany({});
+  await Timetable.insertMany(defaultTimetableData.map(d=>({ ...d, status:"present", assignments:0 })));
+  console.log("✅ Timetable reset via cron");
+});
+
+// ------------------- Start Server -------------------
 app.listen(PORT, ()=>console.log(`🚀 Server running at http://localhost:${PORT}`));

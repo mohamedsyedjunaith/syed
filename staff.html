@@ -5,145 +5,137 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Staff Dashboard - Smart Digital School Bell</title>
 <style>
-body {
-  font-family: 'Segoe UI', sans-serif;
-  background: radial-gradient(circle at top left, #0d0d1f, #000000);
-  color: #f0f0f0;
-  margin: 0;
-  padding: 0;
+body { 
+  font-family: 'Segoe UI', sans-serif; 
+  background: radial-gradient(circle at top left, #0d0d1f, #000000); 
+  color: #f0f0f0; 
+  margin: 0; 
+  padding: 0; 
 }
-
-h1 {
-  text-align: center;
-  margin: 25px 0;
-  color: #0fffc1;
-  text-shadow: 0 0 12px #0fffc1, 0 0 25px rgba(0,255,145,0.5);
-  font-size: 2.2em;
-  letter-spacing: 1px;
+h1 { 
+  text-align: center; 
+  margin: 25px 0; 
+  color: #0fffc1; 
+  text-shadow: 0 0 12px #0fffc1, 0 0 25px rgba(0,255,145,0.5); 
+  font-size: 2.2em; 
+  letter-spacing: 1px; 
 }
-
-#clock {
-  text-align: center;
-  font-size: 1.2em;
-  margin-bottom: 20px;
-  color: #9eff7e;
-  text-shadow: 0 0 8px #9eff7e;
-  font-weight: 500;
+#clock { 
+  text-align: center; 
+  font-size: 1.2em; 
+  margin-bottom: 20px; 
+  color: #9eff7e; 
+  text-shadow: 0 0 8px #9eff7e; 
+  font-weight: 500; 
 }
 
 /* Staff Form Section */
-.staff-form {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 25px;
-  flex-wrap: wrap;
+.staff-form { 
+  display: flex; 
+  justify-content: center; 
+  gap: 10px; 
+  margin-bottom: 25px; 
+  flex-wrap: wrap; 
 }
-
-.staff-form select, .staff-form button {
-  padding: 10px 15px;
-  border-radius: 8px;
-  border: none;
-  font-size: 1em;
-  transition: 0.3s ease-in-out;
+.staff-form select, .staff-form button { 
+  padding: 10px 15px; 
+  border-radius: 8px; 
+  border: none; 
+  font-size: 1em; 
+  transition: 0.3s ease-in-out; 
 }
-
-.staff-form select {
-  background: #2c2c3c;
-  color: #f0f0f0;
-  box-shadow: 0 0 8px rgba(0, 255, 145, 0.2) inset;
+.staff-form select { 
+  background: #2c2c3c; 
+  color: #f0f0f0; 
+  box-shadow: 0 0 8px rgba(0, 255, 145, 0.2) inset; 
 }
-
-.staff-form select:focus {
-  outline: none;
-  box-shadow: 0 0 10px #0fffc1;
+.staff-form select:focus { 
+  outline: none; 
+  box-shadow: 0 0 10px #0fffc1; 
 }
-
-.staff-form button {
-  background: linear-gradient(135deg, #00d084, #007f5f);
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 0 10px rgba(0,255,145,0.3);
+.staff-form button { 
+  background: linear-gradient(135deg, #00d084, #007f5f); 
+  color: #fff; 
+  font-weight: 600; 
+  cursor: pointer; 
+  box-shadow: 0 0 10px rgba(0,255,145,0.3); 
 }
-
-.staff-form button:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 15px #0fffc1;
-  background: linear-gradient(135deg, #007f5f, #00d084);
+.staff-form button:hover { 
+  transform: scale(1.05); 
+  box-shadow: 0 0 15px #0fffc1; 
+  background: linear-gradient(135deg, #007f5f, #00d084); 
 }
 
 /* Table Styling */
-table {
-  border-collapse: separate;
-  border-spacing: 0;
-  width: 90%;
-  margin: 0 auto 50px auto;
-  background: rgba(31, 31, 47, 0.95);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 8px 25px rgba(0, 255, 145, 0.2);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+table { 
+  border-collapse: separate; 
+  border-spacing: 0; 
+  width: 90%; 
+  margin: 0 auto 50px auto; 
+  background: rgba(31, 31, 47, 0.95); 
+  border-radius: 12px; 
+  overflow: hidden; 
+  box-shadow: 0 8px 25px rgba(0, 255, 145, 0.2); 
+  -webkit-backdrop-filter: blur(8px); 
+  backdrop-filter: blur(8px); 
 }
-
-th, td {
-  padding: 16px;
-  text-align: center;
-  border-bottom: 1px solid #333;
+th, td { 
+  padding: 16px; 
+  text-align: center; 
+  border-bottom: 1px solid #333; 
 }
-
-th {
-  background: linear-gradient(135deg, #00d084, #007f5f);
-  color: #fff;
-  font-size: 1em;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+th { 
+  background: linear-gradient(135deg, #00d084, #007f5f); 
+  color: #fff; 
+  font-size: 1em; 
+  letter-spacing: 1px; 
+  text-transform: uppercase; 
 }
-
-.current-period {
-  background: rgba(0, 255, 145, 0.15);
-  box-shadow: inset 0 0 12px rgba(0, 255, 145, 0.3);
-  border-radius: 8px;
+.current-period { 
+  background: rgba(0, 255, 145, 0.15); 
+  box-shadow: inset 0 0 12px rgba(0, 255, 145, 0.3); 
+  border-radius: 8px; 
 }
-
-.current-period td {
-  color: #0fffc1;
-  font-weight: 600;
+.current-period td { 
+  color: #0fffc1; 
+  font-weight: 600; 
+}
+.substitute-period { 
+  background: rgba(255, 165, 0, 0.15); 
+  box-shadow: inset 0 0 12px rgba(255,165,0,0.3); 
+  border-radius: 8px; 
 }
 
 /* Status Labels */
-.status {
-  font-weight: bold;
-  padding: 6px 14px;
-  border-radius: 20px;
-  display: inline-block;
-  min-width: 80px;
-  font-size: 0.9em;
-  transition: all 0.3s ease;
+.status { 
+  font-weight: bold; 
+  padding: 6px 14px; 
+  border-radius: 20px; 
+  display: inline-block; 
+  min-width: 80px; 
+  font-size: 0.9em; 
+  transition: all 0.3s ease; 
 }
-
 .present { background-color: #00c853; color: white; box-shadow: 0 0 10px #00c853; }
 .leave { background-color: #d32f2f; color: white; box-shadow: 0 0 10px #d32f2f; }
 .substitute { background-color: #f9a825; color: white; box-shadow: 0 0 10px #f9a825; }
 
-/* Welcome Notification */
-#welcomeNotification {
-  position: fixed;
-  top: -80px;
-  right: 20px;
-  background: linear-gradient(135deg, #00d084, #007f5f);
-  color: white;
-  padding: 15px 25px;
-  border-radius: 8px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  font-weight: 600;
-  z-index: 9999;
-  transition: top 0.5s ease;
+/* Notifications */
+.notification { 
+  position: fixed; 
+  top: -80px; 
+  right: 20px; 
+  background: linear-gradient(135deg, #00d084, #007f5f); 
+  color: white; 
+  padding: 15px 25px; 
+  border-radius: 8px; 
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
+  font-weight: 600; 
+  z-index: 9999; 
+  transition: top 0.5s ease; 
 }
-
-@media(max-width: 768px) {
-  .staff-form select, th, td { font-size: 0.9em; padding: 12px; }
+@media(max-width: 768px) { 
+  .staff-form select, th, td { font-size: 0.9em; padding: 12px; } 
 }
 </style>
 </head>
@@ -151,19 +143,14 @@ th {
 
 <h1>Staff Dashboard</h1>
 <div id="clock"></div>
+<div id="notification" class="notification"></div>
 
-<!-- Welcome notification -->
-<div id="welcomeNotification"></div>
-
-<!-- Staff actions -->
 <div class="staff-form">
   <label for="staffSelect" style="align-self:center;">Your Name:</label>
   <select id="staffSelect"><option value="">Select Yourself</option></select>
   <button onclick="markLeave()">Mark Leave</button>
   <button onclick="assignSubstitute()">Assign Substitute</button>
 </div>
-
-<div class="message" id="message" style="text-align:center; margin-bottom:15px;"></div>
 
 <table id="timetable">
 <thead>
@@ -174,8 +161,9 @@ th {
 
 <script>
 let timetableData = [];
+let staffList = [];
 
-// ---------- Clock ----------
+// Clock
 function updateClock(){ 
   const now = new Date(); 
   document.getElementById("clock").textContent = `Current Time: ${now.toLocaleTimeString([], {hour12:false})}`;
@@ -183,26 +171,27 @@ function updateClock(){
 setInterval(updateClock,1000); 
 updateClock();
 
-// ---------- Welcome Notification ----------
-function showWelcomeNotification(name){
-  const notif=document.getElementById("welcomeNotification");
-  notif.textContent=`👋 Welcome back, ${name}!`;
-  notif.style.top="20px"; // slide down
-  setTimeout(()=>{ notif.style.top="-80px"; }, 3500); // hide after 3.5s
+// Notification
+function showNotification(message){
+  const notif=document.getElementById("notification");
+  notif.textContent = message;
+  notif.style.top = "20px";
+  setTimeout(()=>{ notif.style.top = "-80px"; }, 3500);
 }
 
-// Get username from localStorage (set at login)
-const username = localStorage.getItem("username") || "Staff";
-showWelcomeNotification(username);
-
-// ---------- Load timetable ----------
+// Load timetable
 async function loadTimetable(){
   try{
     const res = await fetch("http://localhost:5500/timetable");
     const result = await res.json();
     if(!result.success) return;
-    timetableData=result.data;
+    timetableData = result.data;
+
+    // Populate staff list
+    staffList = [...new Map(timetableData.map(p=>[p.staffId,p.teacher])).values()];
+
     populateStaffDropdown();
+
     const tbody=document.querySelector("#timetable tbody");
     tbody.innerHTML="";
     const now=new Date();
@@ -213,32 +202,38 @@ async function loadTimetable(){
       const start=sh*60+sm,end=eh*60+em; 
       return start<=end?currentMinutes>=start&&currentMinutes<end:currentMinutes>=start||currentMinutes<end; 
     };
+
     timetableData.forEach(p=>{
       const tr=document.createElement("tr");
       const [s,e]=p.time.split(" - ");
       if(isCurrent(s,e)) tr.classList.add("current-period");
-      tr.innerHTML=`<td>${p.period}</td><td>${p.time}</td><td>${p.subject}</td><td>${p.teacher}</td>
-      <td class="status ${p.status}">${p.status.charAt(0).toUpperCase()+p.status.slice(1)}</td>`;
+      if(p.status==="substitute") tr.classList.add("substitute-period");
+      tr.innerHTML=`<td>${p.period}</td>
+        <td>${p.time}</td>
+        <td>${p.subject}</td>
+        <td>${p.teacher}</td>
+        <td class="status ${p.status}">${p.status.charAt(0).toUpperCase()+p.status.slice(1)}</td>`;
       tbody.appendChild(tr);
     });
   }catch(err){ console.error(err); }
 }
 
-// ---------- Populate staff dropdown ----------
+// Populate staff dropdown
 function populateStaffDropdown(){
   const sel=document.getElementById("staffSelect");
-  const unique={};
-  timetableData.forEach(p=>unique[p.staffId]=p.teacher);
   sel.innerHTML='<option value="">Select Yourself</option>';
-  for(const id in unique){ 
-    const o=document.createElement("option"); 
-    o.value=id; 
-    o.textContent=`${unique[id]} (${id})`; 
-    sel.appendChild(o);
-  }
+  timetableData.forEach(p=>{
+    const exists = [...sel.options].some(o=>o.value===p.staffId);
+    if(!exists){
+      const o=document.createElement("option");
+      o.value=p.staffId;
+      o.textContent=p.teacher + " ("+p.staffId+")";
+      sel.appendChild(o);
+    }
+  });
 }
 
-// ---------- Mark Leave ----------
+// Mark leave
 async function markLeave(){
   const staffId=document.getElementById("staffSelect").value;
   if(!staffId) return alert("Select yourself first");
@@ -248,29 +243,37 @@ async function markLeave(){
     body: JSON.stringify({staffId})
   });
   const data=await res.json(); 
-  document.getElementById("message").textContent=data.message; 
+  showNotification(data.message);
   loadTimetable();
 }
 
-// ---------- Assign Substitute ----------
+// Assign substitute manually
 async function assignSubstitute(){
   const staffId=document.getElementById("staffSelect").value;
   if(!staffId) return alert("Select yourself first");
-  const period=prompt("Enter period number:");
-  const newTeacher=prompt("Enter substitute teacher name:");
-  const newStaffId=prompt("Enter substitute staff ID:");
-  if(!period || !newTeacher || !newStaffId) return alert("All fields required");
-  const res=await fetch("http://localhost:5500/assign-substitute",{
+  const period = parseInt(prompt("Enter period number:"));
+  if(!period) return alert("Enter a valid period number");
+
+  // Pick substitute from staffList except self
+  const substituteId = prompt("Enter substitute staff ID (from list excluding yourself):");
+  if(!substituteId) return alert("Select substitute staff ID");
+
+  const token = localStorage.getItem("token");
+  const res = await fetch("http://localhost:5500/assign-substitute",{
     method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":`Bearer ${localStorage.getItem("token")}`}, 
-    body: JSON.stringify({period,newTeacher,newStaffId})
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({ period, newStaffId: substituteId })
   });
-  const data=await res.json();
-  document.getElementById("message").textContent=data.message; 
+
+  const data = await res.json();
+  showNotification(data.message);
   loadTimetable();
 }
 
-// ---------- Auto refresh ----------
+// Auto refresh
 setInterval(()=>loadTimetable(),10000);
 loadTimetable();
 </script>

@@ -1,20 +1,28 @@
-const axios = require('axios');
+import nodemailer from "nodemailer";
 
-const TELEGRAM_BOT_TOKEN = '8348800302:AAEs-fMtwcUebhTTzulFTE3k41MVsmTzbbE'; // Your bot token
-const TELEGRAM_CHAT_ID = '2133372506'; // Your chat ID
+// 1️⃣ Create transporter
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: "syedjunaith143@gmail.com", // your Gmail
+    pass: "jnag byna hknr vgru" // Gmail App Password
+  }
+});
 
-async function sendTelegramMessage(text) {
-    const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
-    try {
-        await axios.post(url, {
-            chat_id: TELEGRAM_CHAT_ID,
-            text: text
-        });
-        console.log('Message sent to Telegram');
-    } catch (error) {
-        console.error('Error sending Telegram message:', error.response ? error.response.data : error.message);
-    }
-}
+// 2️⃣ Email options
+const mailOptions = {
+  from: '"Syed Junaith" <syedjunaith143@gmail.com>',
+  to: "syedjunaith455@gmail.com",
+  subject: "Test Email from Node.js",
+  text: "Hello! This is a test email sent using Nodemailer.",
+  html: "<h2>Hello!</h2><p>This is a test email sent using Nodemailer.</p>"
+};
 
-// Example usage
-sendTelegramMessage('Hello! Your timetable has been updated.');
+// 3️⃣ Send email
+transporter.sendMail(mailOptions, (error, info) => {
+  if (error) {
+    console.error("Error sending email:", error);
+  } else {
+    console.log("Email sent successfully:", info.response);
+  }
+});

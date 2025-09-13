@@ -9,7 +9,7 @@ const app = express();
 const PORT = 5500;
 
 // ------------------- CONFIG -------------------
-const MONGO_URI = "mongodb+srv://Mohamed:syed1201@cluster0.ydvxf5q.mongodb.net/smartBellDB?retryWrites=true&w=majority";
+const MONGO_URI = "mongodb://localhost:27017/smartBellDB";
 const JWT_SECRET = "superstrongrandomkey123!@#";
 
 // Middleware
